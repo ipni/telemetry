@@ -22,7 +22,8 @@ type Rate struct {
 }
 
 func parseIndexerBaseURL(baseURL string) (*url.URL, error) {
-	if !strings.HasPrefix(baseURL, "http://") && !strings.HasPrefix(baseURL, "https://") {
+	lower := strings.ToLower(baseURL)
+	if !strings.HasPrefix(lower, "http://") && !strings.HasPrefix(lower, "https://") {
 		baseURL = "http://" + baseURL
 	}
 	u, err := url.Parse(baseURL)
@@ -70,7 +71,7 @@ func getOneIndexerTelemetry(ctx context.Context, baseURL *url.URL, providerID pe
 	case http.StatusNoContent:
 		return Rate{}, false, nil
 	default:
-		return Rate{}, false, fmt.Errorf("%d %s", resp.StatusCode, resp.Status)
+		return Rate{}, false, fmt.Errorf("unexpected status: %s", resp.Status)
 	}
 
 	var ingestRate Rate
